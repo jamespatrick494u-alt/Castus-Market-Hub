@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Castus Market Hub</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
+body{background:#f6f2ff;color:#222;padding-bottom:80px}
+header{background:#6B21A8;color:#fff;padding:16px}
+header h1{font-size:22px}
+header p{font-size:13px;opacity:.9}
+.search{margin:12px;background:#fff;border-radius:20px;padding:10px 14px;display:flex}
+.search input{border:0;outline:0;width:100%}
+.tabs{display:flex;gap:8px;padding:0 12px;overflow:auto}
+.tabs button{border:0;background:#fff;padding:8px 14px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.tabs button.active{background:#6B21A8;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:#fff;border-radius:14px;overflow:hidden;cursor:pointer}
+.card img{width:100%;height:110px;object-fit:cover}
+.card div{padding:10px}
+.price{color:#6B21A8;font-weight:bold;margin-top:4px}
+.small{font-size:12px;color:#666}
+.btn{background:#6B21A8;color:#fff;border:0;padding:12px;border-radius:12px;width:100%;font-weight:bold;cursor:pointer;margin-top:10px}
+.btn2{background:#fff;color:#6B21A8;border:1px solid #6B21A8;padding:10px;border-radius:12px;width:100%;cursor:pointer;margin-top:8px}
+.screen{display:none;padding:12px}
+.screen.active{display:block}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #ddd}
+nav button{border:0;background:none;font-size:13px;cursor:pointer}
+nav button.active{color:#6B21A8;font-weight:bold}
+.box{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px}
+.badge{background:#FEF3C7;padding:4px 8px;border-radius:20px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<h1>Castus Market Hub</h1>
+<p>Buy & Sell Worldwide. Pay With Pi.</p>
+<button class="btn2" onclick="piLogin()" style="background:#fff;margin-top:10px">Login with Pi</button>
+<p id="user" class="small" style="color:#fff;margin-top:6px">Not logged in</p>
+</header>
+<div class="search"><input id="search" placeholder="Search ebooks, design, services..." oninput="render()"></div>
+<div class="tabs">
+<button class="active" onclick="setCat('All',this)">All</button>
+<button onclick="setCat('Digital',this)">Digital</button>
+<button onclick="setCat('Service',this)">Services</button>
+<button onclick="setCat('Local Pickup',this)">Local Pickup</button>
+</div>
+<div id="home" class="screen active"><div class="grid" id="grid"></div></div>
+<div id="detail" class="screen">
+<div class="box"><h2 id="dTitle"></h2><p id="dDesc" class="small"></p><p id="dPrice" class="price"></p><p id="dSeller" class="small"></p>
+<span class="badge">Verified Pi Seller</span>
+<button class="btn" onclick="buyPi()">Buy with Pi</button>
+<button class="btn2" onclick="show('home')">Back</button></div>
+<div class="box"><h3>How it works</h3><p class="small">1. Pay with Pi 2. Seller delivers 3. You tap Received - Seller gets Pi.</p></div>
+</div>
+<div id="sell" class="screen">
+<div class="box"><h2>List an Item</h2>
+<input id="nTitle" placeholder="Item title - e.g. Logo Design Pack">
+<select id="nCat"><option>Digital</option><option>Service</option><option>Local Pickup</option></select>
+<input id="nPrice" type="number" placeholder="Price in Pi - e.g. 5">
+<input id="nCountry" placeholder="Country / City - e.g. Nigeria / Lagos">
+<textarea id="nDesc" placeholder="Description..."></textarea>
+<button class="btn" onclick="addItem()">Publish Listing</button></div>
+</div>
+<div id="orders" class="screen">
+<div class="box"><h2>My Orders & Shop</h2><p class="small" id="orderList">No orders yet. Buy something to see it here.</p>
+<button class="btn" onclick="confirmReceived()">I Received It - Release Pi to Seller</button></div>
+<div class="box"><h3>Privacy Policy</h3><p class="small">Castus Market Hub only collects your Pi username, listings, orders and messages needed to run the marketplace. We do not sell your data. Pi payments are processed securely through Pi Network.</p></div>
+<div class="box"><h3>Terms of Service</h3><p class="small">By using Castus Market Hub, you agree to list real items and deliver what you promise. Buyers must confirm receipt to release Pi to sellers. Fraud will lead to removal.</p></div>
+</div>
+<nav>
+<button class="active" onclick="show('home',this)">Home</button>
+<button onclick="show('sell',this)">+ Sell</button>
+<button onclick="show('orders',this)">Orders</button>
+</nav>
+<script>
+let cat='All';
+let items=[
+{title:'Logo Design Pack',cat:'Service',price:5,desc:'3 professional logos in 24hrs.',seller:'@designer_ada - Nigeria',img:'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=600'},
+{title:'Ebook: Start a Business',cat:'Digital',price:2,desc:'40-page ebook on starting a small business.',seller:'@mike_books - USA',img:'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600'},
+{title:'Video Editing Service',cat:'Service',price:8,desc:'I will edit your TikTok / YouTube video.',seller:'@editking - India',img:'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=600'},
+{title:'CV Writing + LinkedIn',cat:'Service',price:3,desc:'Professional CV + LinkedIn profile.',seller:'@cvpro - UK',img:'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=600'},
+{title:'Phone Repair - Lagos',cat:'Local Pickup',price:4,desc:'Screen & battery repair. Pickup in Lagos only.',seller:'@fixitlag - Nigeria / Lagos',img:'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=600'},
+{title:'Canva Templates Bundle',cat:'Digital',price:1.5,desc:'100 Canva templates for Instagram, business, church.',seller:'@templateng - Philippines',img:'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600'},
+];
+let current=null;
+function render(){
+let q=document.getElementById('search').value.toLowerCase();
+let list=items.filter(i=>(cat==='All'||i.cat===cat)&&(i.title.toLowerCase().includes(q)));
+document.getElementById('grid').innerHTML=list.map((it)=>`<div class="card" onclick="openDetail(${items.indexOf(it)})"><img src="${it.img}"><div><b>${it.title}</b><p class="small">${it.cat} - ${it.seller}</p><p class="price">${it.price} Pi</p></div></div>`).join('');
+}
+function setCat(c,el){cat=c;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));el.classList.add('active');render();}
+function show(id,el){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(el){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));el.classList.add('active');}}
+function openDetail(i){current=items[i];document.getElementById('dTitle').innerText=current.title;document.getElementById('dDesc').innerText=current.desc;document.getElementById('dPrice').innerText=current.price+' Pi';document.getElementById('dSeller').innerText=current.seller;show('detail');}
+function addItem(){
+let t=document.getElementById('nTitle').value,p=document.getElementById('nPrice').value;
+if(!t||!p){alert('Add title and price');return;}
+items.unshift({title:t,cat:document.getElementById('nCat').value,price:p,desc:document.getElementById('nDesc').value||'New listing from a Pioneer.',seller:'You - '+document.getElementById('nCountry').value,img:'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600'});
+render();show('home');alert('Published!');
+}
+function piLogin(){
+if(window.Pi){Pi.authenticate(['username'],()=>{}).then(a=>{document.getElementById('user').innerText='Logged in as @'+a.user.username;}).catch(()=>alert('Pi Login failed'));}
+else{document.getElementById('user').innerText='Logged in as @demo_pioneer (Demo Mode)';}
+}
+function buyPi(){
+if(!current) return;
+if(window.Pi){Pi.createPayment({amount:current.price,memo:'Castus Market Hub - '+current.title,metadata:{item:current.title}},{onReadyForServerApproval:(id)=>{alert('Payment created: '+id);},onReadyForServerCompletion:(id,tx)=>{alert('Payment completed!');document.getElementById('orderList').innerText='Order: '+current.title+' - '+current.price+' Pi - Waiting for delivery';},onCancel:()=>alert('Payment cancelled'),onError:(e)=>alert('Payment error')});}
+else{alert('DEMO: You would pay '+current.price+' Pi for '+current.title);document.getElementById('orderList').innerText='Order: '+current.title+' - '+current.price+' Pi - Waiting for delivery';show('orders');}
+}
+function confirmReceived(){alert('Confirmed! Pi released to seller.');document.getElementById('orderList').innerText='Completed: Pi released to seller.';}
+render();
+</script>
+</body>
+</html>
